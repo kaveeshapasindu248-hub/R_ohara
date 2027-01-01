@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101016">
+  <meta name="description" content="R_ohara — an offline-ready visual novel and story builder.">
+  <title>R_ohara — Visual Novel</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app" aria-live="polite">
+    <section id="splashScreen" class="screen splash-screen">
+      <div class="splash-art" id="splashArt"></div>
+      <div class="splash-shade"></div>
+      <div class="splash-content">
+        <div class="brand-mark">R_ohara</div>
+        <p class="tagline">A story shaped by your choices.</p>
+        <div class="loading-track"><div id="loadingBar"></div></div>
+        <button id="startButton" class="primary-button" hidden>Tap to Start</button>
+      </div>
+    </section>
+
+    <section id="menuScreen" class="screen menu-screen" hidden>
+      <header class="topbar">
+        <div class="brand-small">R_ohara</div>
+        <div class="topbar-actions">
+          <button id="settingsButton" class="icon-button" aria-label="Open settings" title="Settings">⚙</button>
+        </div>
+      </header>
+      <div class="menu-heading">
+        <span class="eyebrow">CHOOSE YOUR CHAPTER</span>
+        <h1>Where will the story take you?</h1>
+        <p>Swipe to explore · Tap a chapter to begin</p>
+      </div>
+      <div class="carousel-wrap">
+        <button id="prevCard" class="carousel-arrow" aria-label="Previous chapter">‹</button>
+        <div id="chapterCarousel" class="chapter-carousel" tabindex="0" aria-label="Chapter carousel"></div>
+        <button id="nextCard" class="carousel-arrow" aria-label="Next chapter">›</button>
+      </div>
+      <div class="carousel-dots" id="carouselDots"></div>
+      <footer class="menu-footer"><span>REINA &amp; ABINU</span><span id="offlineStatus">● Ready</span></footer>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen" hidden>
+      <div id="stage" class="stage">
+        <div id="stageBackdrop" class="stage-backdrop"></div>
+        <div id="stageMedia" class="stage-media"></div>
+        <button id="revealUi" class="reveal-ui" aria-label="Show interface" hidden>＋</button>
+        <div id="gameHud" class="game-hud">
+          <div class="hud-top">
+            <div class="chapter-label" id="gameChapterLabel">CHAPTER</div>
+            <div class="hud-buttons">
+              <button id="hideUiButton" class="hud-button" title="Hide interface" aria-label="Hide interface">◉</button>
+              <button id="fitButton" class="hud-button" title="Toggle fit / fill" aria-label="Toggle fit and fill">▣</button>
+              <button id="rewindButton" class="hud-button" title="Previous scene" aria-label="Previous scene">↶</button>
+              <button id="saveButton" class="hud-button" title="Save progress" aria-label="Save progress">▣</button>
+              <button id="loadButton" class="hud-button" title="Load progress" aria-label="Load progress">↧</button>
+              <button id="homeButton" class="hud-button" title="Home" aria-label="Return home">⌂</button>
+            </div>
+          </div>
+          <div class="dialogue-area" id="dialogueArea">
+            <div class="dialogue-box" id="dialogueBox">
+              <div class="dialogue-meta"><span id="speakerName">Narrator</span><span id="sceneCounter"></span></div>
+              <p id="dialogueText"></p>
+              <div id="choices" class="choices" hidden></div>
+              <div class="dialogue-bottom">
+                <label class="speed-control" for="textSpeed">TEXT SPEED <input id="textSpeed" type="range" min="10" max="70" value="28"></label>
+                <span id="advanceHint">TAP TO CONTINUE ›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settingsDialog" class="settings-dialog">
+    <div class="settings-shell">
+      <header class="settings-header"><div><span class="eyebrow">CREATOR STUDIO</span><h2>Settings &amp; Story</h2></div><button id="closeSettings" class="icon-button" aria-label="Close settings">✕</button></header>
+      <nav class="settings-tabs" aria-label="Creator studio tabs">
+        <button class="tab-button active" data-tab="menuTab">Splash &amp; Menu</button>
+        <button class="tab-button" data-tab="audioTab">Audio &amp; BGM</button>
+        <button class="tab-button" data-tab="scenesTab">Scenes &amp; Story</button>
+        <button class="tab-button" data-tab="backupTab">Backup</button>
+      </nav>
+      <div class="settings-body">
+        <section id="menuTab" class="tab-panel active">
+          <div class="setting-card"><h3>Splash screen</h3><div class="inline-controls"><label class="file-label">Upload splash image<input id="splashUpload" type="file" accept="image/*"></label><button id="removeSplash" class="quiet-button">Remove</button></div></div>
+          <div class="setting-card"><h3>Chapter cards</h3><div id="chapterEditors" class="chapter-editors"></div></div>
+          <div class="setting-card play-mode-card"><div><h3>Clean Play Mode</h3><p>Hide creator tools for a distraction-free game.</p></div><button id="playModeButton" class="primary-button">Lock Editor · Play Mode</button></div>
+        </section>
+        <section id="audioTab" class="tab-panel">
+          <p class="muted-note">Each chapter has its own looping background music. Audio files are stored locally on this device.</p>
+          <div id="audioEditors"></div>
+        </section>
+        <section id="scenesTab" class="tab-panel">
+          <div class="scene-toolbar"><label>Chapter <select id="sceneChapterSelect"></select></label><label>Quick scene jump <select id="sceneJump"></select></label><button id="addSceneButton" class="primary-button">＋ Add Scene</button></div>
+          <div id="sceneEditor"></div>
+        </section>
+        <section id="backupTab" class="tab-panel">
+          <div class="setting-card"><h3>Story backup</h3><p>Export creates a portable JSON backup. Media blobs are temporarily encoded only while exporting, then remain stored as Blob objects in IndexedDB during normal use.</p><div class="backup-actions"><button id="exportBackup" class="primary-button">Export JSON</button><label class="file-label">Import JSON<input id="importBackup" type="file" accept="application/json,.json"></label></div></div>
+          <div class="setting-card"><h3>Local storage</h3><p id="storageInfo">Checking local media storage…</p><button id="clearMediaButton" class="danger-button">Clear all stored media</button></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="slotDialog" class="small-dialog">
+    <form method="dialog" class="slot-content"><h2 id="slotTitle">Save progress</h2><p>Choose a local save slot.</p><div id="slotButtons" class="slot-buttons"></div><button class="quiet-button">Cancel</button></form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
